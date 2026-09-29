@@ -1,12 +1,12 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
-let aiClient = null;
+let genAI = null;
 
-const getAiClient = () => {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const getGenAI = () => {
+  if (!genAI && process.env.GEMINI_API_KEY) {
+    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   }
-  return aiClient;
+  return genAI;
 };
 
 /**
@@ -23,7 +23,7 @@ export const generateEcoPlan = async ({
   diet
 }) => {
   try {
-    const ai = getAiClient();
+    const ai = getGenAI();
     if (!ai) {
       throw new Error('GEMINI_API_KEY is not configured');
     }
@@ -38,12 +38,11 @@ export const generateEcoPlan = async ({
       Provide a concise 30-day eco action plan with exactly 3 bullet points on how to reduce this specific emission. Keep each point brief, actionable, and practical.
     `;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
-      contents: prompt,
-    });
+    const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
 
-    return response.text;
+    return response.text();
   } catch (apiError) {
     console.warn('Gemini API high demand / error, using smart fallback plan:', apiError.message);
     // Seamless Fallback Plan (ensures UI never breaks)

@@ -7,8 +7,13 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F4F7F5;
-    color: #132A13;
+    background-color: #f6f9f7;
+    background-image:
+      radial-gradient(at 12% 18%, rgba(220, 252, 231, 0.65) 0px, transparent 50%),
+      radial-gradient(at 88% 12%, rgba(209, 250, 229, 0.5) 0px, transparent 48%),
+      radial-gradient(at 75% 85%, rgba(236, 253, 245, 0.65) 0px, transparent 52%);
+    background-attachment: fixed;
+    color: #111827;
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -17,55 +22,46 @@
   }
 }
 
-/* Custom range slider styling */
-input[type="range"] {
-  accent-color: #2D6A4F;
+/* Clean minimal range slider */
+input[type="range"].eco-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
 }
 
-input[type="range"]::-webkit-slider-thumb {
+input[type="range"].eco-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid #15803d;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+  cursor: grab;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"].eco-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(21, 128, 61, 0.14);
+}
+
+input[type="range"].eco-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid #15803d;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
   cursor: grab;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 6px rgba(45, 106, 79, 0.15);
-}
-
-input[type="range"]:active::-webkit-slider-thumb {
-  cursor: grabbing;
-  transform: scale(1.25);
-  box-shadow: 0 0 0 8px rgba(45, 106, 79, 0.25);
-}
-
-@keyframes popIn {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-pop {
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-@keyframes floatSoft {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.animate-float {
-  animation: floatSoft 3s ease-in-out infinite;
+input[type="range"].eco-slider:disabled::-webkit-slider-thumb {
+  border-color: #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
 }

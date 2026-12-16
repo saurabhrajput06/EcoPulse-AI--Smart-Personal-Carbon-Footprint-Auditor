@@ -1,22 +1,16 @@
-import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
-import footprintRoutes from './src/routes/footprintRoutes.js';
+import app from './src/app.js';
+import connectDB from './src/config/db.js';
 
 dotenv.config();
 
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-app.use('/api', footprintRoutes);
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
-});
-
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();

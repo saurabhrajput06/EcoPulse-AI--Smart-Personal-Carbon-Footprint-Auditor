@@ -1,33 +1,46 @@
 import { FACTORS } from '../constants/factors.js';
 
 /**
- * Calculates monthly and yearly carbon footprint breakdown.
+ * Calculates monthly and annual carbon footprint breakdown and peak contributor.
  */
-export const calculateCarbonFootprint = ({ electricityKWh, commuteKm, commuteMode, lpgDays }) => {
-  const safeElectricity = Number.isFinite(electricityKWh) && electricityKWh > 0 ? electricityKWh : 0;
+export const calculateCarbonFootprint = ({
+  electricityKwh,
+  commuteKm,
+  transportMode,
+  cylinderDays
+}) => {
+  const safeElectricity = Number.isFinite(electricityKwh) && electricityKwh > 0 ? electricityKwh : 0;
   const safeCommuteKm = Number.isFinite(commuteKm) && commuteKm > 0 ? commuteKm : 0;
-  const safeLpgDays = Number.isFinite(lpgDays) && lpgDays > 0 ? lpgDays : 0;
+  const safeCylinderDays = Number.isFinite(cylinderDays) && cylinderDays > 0 ? cylinderDays : 0;
 
-  const electricityCarbon = safeElectricity * FACTORS.electricityPerKWh;
-  const commuteFactor = FACTORS.commutePerKm[commuteMode] ?? FACTORS.commutePerKm.car;
-  const commuteCarbon = safeCommuteKm * 30 * commuteFactor;
-  const lpgCarbon = safeLpgDays > 0 ? (30 / safeLpgDays) * FACTORS.lpgPerCylinder : 0;
+  const rawEnergyCo2 = safeElectricity * FACTORS.electricityPerKWh;
+  const commuteFactor = FACTORS.commutePerKm[transportMode] ?? FACTORS.commutePerKm.car;
+  const rawCommuteCo2 = safeCommuteKm * 30 * commuteFactor;
+  const rawLpgCo2 = safeCylinderDays > 0 ? (30 / safeCylinderDays) * FACTORS.lpgPerCylinder : 0;
 
-  const totalMonthlyCarbon = electricityCarbon + commuteCarbon + lpgCarbon;
-  const totalYearlyCarbon = (totalMonthlyCarbon * 12) / 1000;
+  const energyCo2 = Number(rawEnergyCo2.toFixed(1));
+  const commuteCo2 = Number(rawCommuteCo2.toFixed(1));
+  const lpgCo2 = Number(rawLpgCo2.toFixed(1));
+
+  const totalMonthlyRaw = rawEnergyCo2 + rawCommuteCo2 + rawLpgCo2;
+  const totalMonthlyKg = Number(totalMonthlyRaw.toFixed(1));
+  const annualTonnes = Number(((totalMonthlyRaw * 12) / 1000).toFixed(2));
+
+  const contributors = [
+    { label: 'Electricity', value: energyCo2 },
+    { label: 'Commute', value: commuteCo2 },
+    { label: 'LPG', value: lpgCo2 }
+  ];
+  const highestContributor = contributors.sort((a, b) => b.value - a.value)[0].label;
 
   return {
-    electricityCarbon,
-    commuteCarbon,
-    lpgCarbon,
-    totalMonthlyCarbon,
-    totalYearlyCarbon,
-    breakdown: {
-      electricity: Number(electricityCarbon.toFixed(1)),
-      commute: Number(commuteCarbon.toFixed(1)),
-      lpg: Number(lpgCarbon.toFixed(1)),
+    emissions: {
+      energyCo2,
+      commuteCo2,
+      lpgCo2,
+      totalMonthlyKg,
+      annualTonnes
     },
-    totalMonthly: Number(totalMonthlyCarbon.toFixed(1)),
-    totalYearlyTonnes: Number(totalYearlyCarbon.toFixed(2)),
+    highestContributor
   };
 };

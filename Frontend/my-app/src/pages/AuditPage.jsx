@@ -1,0 +1,471 @@
+import { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  Car,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Leaf,
+  Sparkles,
+  Zap
+} from 'lucide-react';
+import { calculateAuditRequest, API_BASE_URL } from '../services/api';
+import { COMMUTE_OPTIONS, EMISSION_FACTORS } from '../constants/emissionConfig';
+import AuditResultsCard from '../components/AuditResultsCard';
+import AiPlanCard from '../components/AiPlanCard';
+
+const getSliderBackground = (value, min, max, disabled = false) => {
+  if (disabled) return '#e5e7eb';
+  const clamped = Math.min(max, Math.max(min, value));
+  const pct = ((clamped - min) / (max - min)) * 100;
+  return `linear-gradient(to right, #15803d ${pct}%, #e5e7eb ${pct}%)`;
+};
+
+export default function AuditPage() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState({
+    electricityKwh: 140,
+    commuteKm: 18,
+    transportMode: 'bike',
+    cylinderDays: 45
+  });
+
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const updateNumericField = (name, rawValue, min = 0, max = 5000) => {
+    const parsed = rawValue === '' ? 0 : Number(rawValue);
+    if (!Number.isFinite(parsed)) return;
+    const bounded = Math.min(max, Math.max(min, Math.round(parsed)));
+    setFormData((prev) => ({ ...prev, [name]: bounded }));
+  };
+
+  const setTransportMode = (mode) => {
+    setFormData((prev) => ({ ...prev, transportMode: mode }));
+  };
+
+  const toggleLpgUsage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      cylinderDays: prev.cylinderDays === 0 ? 45 : 0
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const data = await calculateAuditRequest(formData);
+      setResult(data);
+    } catch (err) {
+      console.error('Audit calculation error:', err);
+      const message =
+        err.response?.data?.error ||
+        `Unable to reach the calculation server at ${API_BASE_URL}. Please ensure the backend server is running.`;
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const preview = useMemo(() => {
+    const energy = (formData.electricityKwh * EMISSION_FACTORS.ELECTRICITY_PER_KWH).toFixed(1);
+    const factor =
+      EMISSION_FACTORS.COMMUTE_PER_KM[formData.transportMode] ??
+      EMISSION_FACTORS.COMMUTE_PER_KM.car;
+    const commute = (formData.commuteKm * 30 * factor).toFixed(1);
+    const lpg = (
+      formData.cylinderDays > 0
+        ? (30 / formData.cylinderDays) * EMISSION_FACTORS.LPG_PER_CYLINDER
+        : 0
+    ).toFixed(1);
+
+    return { energy, commute, lpg };
+  }, [formData]);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+          Carbon Footprint Calculator
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Enter your monthly household energy, daily commute, and cooking gas details.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* LEFT COLUMN: Clean 3-Step Input Card */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
+          {/* Step Tabs */}
+          <div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 1, label: '1. Electricity', icon: Zap },
+                { id: 2, label: '2. Commute', icon: Car },
+                { id: 3, label: '3. LPG Gas', icon: Flame }
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = currentStep === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCurrentStep(tab.id)}
+                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      active
+                        ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
+                        : 'bg-gray-50 text-gray-600 border border-gray-200/70 hover:bg-gray-100'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mt-3">
+              <div
+                className="h-full bg-[#15803D] rounded-full transition-all duration-300"
+                style={{ width: `${(currentStep / 3) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            {/* STEP 1: Electricity */}
+            {currentStep === 1 && (
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <label htmlFor="electricityKwh" className="text-sm font-semibold text-gray-900 block">
+                        Monthly Electricity Consumption
+                      </label>
+                      <span className="text-xs text-gray-500">
+                        Average Indian home: 100 – 250 kWh / month
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="electricityKwh-input"
+                        type="number"
+                        min="0"
+                        max="2000"
+                        value={formData.electricityKwh}
+                        onChange={(e) => updateNumericField('electricityKwh', e.target.value, 0, 2000)}
+                        className="w-20 px-2.5 py-1.5 rounded-lg border border-gray-200 text-right text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+                      />
+                      <span className="text-xs font-medium text-gray-500">kWh</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <input
+                      id="electricityKwh"
+                      type="range"
+                      min="20"
+                      max="600"
+                      step="5"
+                      value={Math.min(600, Math.max(20, formData.electricityKwh))}
+                      onChange={(e) => updateNumericField('electricityKwh', e.target.value, 0, 2000)}
+                      style={{ background: getSliderBackground(formData.electricityKwh, 20, 600) }}
+                      className="eco-slider w-full"
+                    />
+                    <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                      <span>20 kWh</span>
+                      <span>300 kWh</span>
+                      <span>600 kWh</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
+                  <span className="text-gray-600">Estimated Electricity Impact (0.82 kg/kWh)</span>
+                  <span className="font-semibold text-[#15803D]">~{preview.energy} kg CO2 / mo</span>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(2)}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold transition cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: Commute */}
+            {currentStep === 2 && (
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <label htmlFor="commuteKm" className="text-sm font-semibold text-gray-900 block">
+                        Daily Commute Distance
+                      </label>
+                      <span className="text-xs text-gray-500">
+                        Round-trip travel distance per day
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="commuteKm-input"
+                        type="number"
+                        min="0"
+                        max="300"
+                        value={formData.commuteKm}
+                        onChange={(e) => updateNumericField('commuteKm', e.target.value, 0, 300)}
+                        className="w-20 px-2.5 py-1.5 rounded-lg border border-gray-200 text-right text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+                      />
+                      <span className="text-xs font-medium text-gray-500">km/day</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <input
+                      id="commuteKm"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={Math.min(100, Math.max(0, formData.commuteKm))}
+                      onChange={(e) => updateNumericField('commuteKm', e.target.value, 0, 300)}
+                      style={{ background: getSliderBackground(formData.commuteKm, 0, 100) }}
+                      className="eco-slider w-full"
+                    />
+                    <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                      <span>0 km</span>
+                      <span>50 km</span>
+                      <span>100 km</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-gray-700 mb-2.5">
+                    Primary Transport Mode
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {COMMUTE_OPTIONS.map((opt) => {
+                      const Icon = opt.icon;
+                      const isSelected = formData.transportMode === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setTransportMode(opt.id)}
+                          className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-start gap-3 ${
+                            isSelected
+                              ? 'bg-emerald-50/70 border-[#15803D] shadow-xs'
+                              : 'bg-white border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/30 hover:-translate-y-0.5 hover:shadow-xs'
+                          }`}
+                        >
+                          <div
+                            className={`p-2 rounded-lg ${
+                              isSelected ? 'bg-[#15803D] text-white' : 'bg-gray-100 text-gray-600'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-gray-900">{opt.label}</span>
+                              {isSelected && <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />}
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-0.5">
+                              {opt.desc} • {opt.factorLabel}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
+                  <span className="text-gray-600">Estimated Commute Impact</span>
+                  <span className="font-semibold text-[#15803D]">~{preview.commute} kg CO2 / mo</span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(1)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(3)}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold transition cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: LPG Cylinder */}
+            {currentStep === 3 && (
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <label htmlFor="cylinderDays" className="text-sm font-semibold text-gray-900 block">
+                        14.2 kg LPG Cylinder Duration
+                      </label>
+                      <span className="text-xs text-gray-500">
+                        How many days does one cylinder last in your home?
+                      </span>
+                    </div>
+
+                    {formData.cylinderDays > 0 ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          id="cylinderDays-input"
+                          type="number"
+                          min="1"
+                          max="180"
+                          value={formData.cylinderDays}
+                          onChange={(e) => updateNumericField('cylinderDays', e.target.value, 1, 180)}
+                          className="w-20 px-2.5 py-1.5 rounded-lg border border-gray-200 text-right text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+                        />
+                        <span className="text-xs font-medium text-gray-500">days</span>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-[#15803D] bg-emerald-50 px-2.5 py-1 rounded-lg">
+                        No LPG Used
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <input
+                      id="cylinderDays"
+                      type="range"
+                      min="15"
+                      max="90"
+                      step="1"
+                      disabled={formData.cylinderDays === 0}
+                      value={
+                        formData.cylinderDays > 0
+                          ? Math.min(90, Math.max(15, formData.cylinderDays))
+                          : 45
+                      }
+                      onChange={(e) => updateNumericField('cylinderDays', e.target.value, 1, 180)}
+                      style={{
+                        background: getSliderBackground(
+                          formData.cylinderDays > 0 ? formData.cylinderDays : 45,
+                          15,
+                          90,
+                          formData.cylinderDays === 0
+                        )
+                      }}
+                      className="eco-slider w-full disabled:opacity-50"
+                    />
+                    <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                      <span>15 days (Heavy)</span>
+                      <span>45 days (Average)</span>
+                      <span>90 days (Light)</span>
+                    </div>
+                  </div>
+
+                  <label className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-600 cursor-pointer">
+                    <span>Using electric / induction cooking only (no LPG)</span>
+                    <input
+                      type="checkbox"
+                      checked={formData.cylinderDays === 0}
+                      onChange={toggleLpgUsage}
+                      className="w-4 h-4 accent-[#15803D] rounded cursor-pointer"
+                    />
+                  </label>
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
+                  <span className="text-gray-600">Estimated LPG Impact (42.5 kg/cylinder)</span>
+                  <span className="font-semibold text-[#15803D]">~{preview.lpg} kg CO2 / mo</span>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(2)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold transition disabled:opacity-60 cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>{loading ? 'Calculating...' : 'Calculate Footprint & AI Plan'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+
+        {/* RIGHT COLUMN: Clean White Results Card */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-7 min-h-[460px] flex flex-col justify-between">
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {result ? (
+            <AuditResultsCard audit={result} showSaveBanner />
+          ) : (
+            <div className="h-full min-h-[380px] flex flex-col items-center justify-center text-center p-4 space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#15803D] flex items-center justify-center">
+                <Leaf className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Ready for your Carbon Audit</h3>
+                <p className="text-xs text-gray-500 max-w-xs mt-1">
+                  Complete the 3 steps on the left to view your breakdown chart and 30-day AI reduction plan.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{loading ? 'Calculating...' : 'Quick Audit with Current Values'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Standalone AI Reduction Plan Card Below */}
+      {result?.aiRecommendations?.length > 0 && (
+        <AiPlanCard recommendations={result.aiRecommendations} />
+      )}
+    </div>
+  );
+}

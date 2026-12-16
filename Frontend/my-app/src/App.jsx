@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import axios from 'axios';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
@@ -6,51 +6,31 @@ import {
   Leaf,
   Zap,
   Car,
-  Utensils,
   Sparkles,
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
-  ArrowRight,
   Flame,
   AlertTriangle,
-  RotateCcw,
-  TreePine,
-  Award,
   Info,
   Copy,
   Check,
   Bike,
   Bus,
-  Train,
-  Sliders,
-  TrendingDown,
-  Gauge
+  Train
 } from 'lucide-react';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const LPG_CO2_PER_CYLINDER = 42.5;
+
 // Commute mode visual configurations
 const COMMUTE_OPTIONS = [
-  { id: 'car', label: 'Car (Petrol/Diesel)', icon: Car, desc: 'High emission personal vehicle', factor: '0.21 kg/km' },
+  { id: 'car', label: 'Car (Petrol/Diesel)', icon: Car, desc: 'High emission personal vehicle', factor: '0.20 kg/km' },
   { id: 'bike', label: 'Motorcycle / Scooter', icon: Bike, desc: 'Moderate fuel consumption', factor: '0.10 kg/km' },
-  { id: 'bus', label: 'Public Bus', icon: Bus, desc: 'Shared public transit', factor: '0.08 kg/km' },
-  { id: 'metro', label: 'Metro / Electric Train', icon: Train, desc: 'Low carbon electrified transit', factor: '0.04 kg/km' }
-];
-
-// Diet types visual configurations
-const DIET_OPTIONS = [
-  { id: 'vegan', label: 'Strict Vegan', icon: Leaf, desc: '100% plant-based meals', badge: 'Lowest Impact', badgeColor: 'bg-emerald-100 text-emerald-800' },
-  { id: 'vegetarian', label: 'Vegetarian', icon: Utensils, desc: 'Plant-based with dairy & eggs', badge: 'Eco-Friendly', badgeColor: 'bg-teal-100 text-teal-800' },
-  { id: 'mediumMeat', label: 'Moderate Meat', icon: Utensils, desc: 'Poultry or occasional meat', badge: 'Average', badgeColor: 'bg-amber-100 text-amber-800' },
-  { id: 'heavyMeat', label: 'High Meat', icon: Flame, desc: 'Daily beef, pork, or lamb', badge: 'High Impact', badgeColor: 'bg-orange-100 text-orange-800' }
-];
-
-// Quick presets for convenience
-const PRESETS = [
-  { label: '🌿 Eco Minimalist', data: { electricityKWh: 80, commuteKm: 10, commuteMode: 'metro', diet: 'vegan' } },
-  { label: '🏙️ Urban Resident', data: { electricityKWh: 150, commuteKm: 20, commuteMode: 'bike', diet: 'vegetarian' } },
-  { label: '🚗 Daily Commuter', data: { electricityKWh: 240, commuteKm: 35, commuteMode: 'car', diet: 'mediumMeat' } }
+  { id: 'bus', label: 'Public Bus', icon: Bus, desc: 'Shared public transit', factor: '0.05 kg/km' },
+  { id: 'metro', label: 'Metro / Electric Train', icon: Train, desc: 'Low carbon electrified transit', factor: '0.03 kg/km' }
 ];
 
 export default function App() {
@@ -59,18 +39,22 @@ export default function App() {
     electricityKWh: 140,
     commuteKm: 18,
     commuteMode: 'bike',
-    diet: 'vegetarian'
+    lpgDays: 45
   });
 
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: name === 'electricityKWh' || name === 'commuteKm' ? Number(value) : value
+      [name]:
+        name === 'electricityKWh' || name === 'commuteKm' || name === 'lpgDays'
+          ? Number(value)
+          : value
     }));
   };
 
@@ -78,24 +62,26 @@ export default function App() {
     setFormData((prev) => ({ ...prev, commuteMode: mode }));
   };
 
-  const setDiet = (diet) => {
-    setFormData((prev) => ({ ...prev, diet }));
-  };
-
-  const applyPreset = (presetData) => {
-    setFormData(presetData);
+  const toggleLpgUsage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      lpgDays: prev.lpgDays === 0 ? 45 : 0
+    }));
   };
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
     setLoading(true);
+    setError('');
     try {
-      const response = await axios.post('http://localhost:5000/api/calculate', formData);
+      const response = await axios.post(`${API_BASE_URL}/api/calculate`, formData);
       setResult(response.data);
-      // Auto-focus to results when on mobile or steps
     } catch (err) {
       console.error('Calculation error:', err);
-      alert('Error calculating footprint. Please ensure backend server is running on port 5000.');
+      const message =
+        err.response?.data?.error ||
+        `Unable to reach the calculation server at ${API_BASE_URL}. Please ensure the backend server is running.`;
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -111,13 +97,13 @@ export default function App() {
   // Compute breakdown percentages and top contributor
   const metrics = useMemo(() => {
     if (!result?.breakdown) return null;
-    const { electricity, commute, diet } = result.breakdown;
-    const total = electricity + commute + diet || 1;
+    const { electricity, commute, lpg } = result.breakdown;
+    const total = electricity + commute + lpg || 1;
 
     const items = [
       { key: 'electricity', label: 'Electricity & Home', value: electricity, percent: Math.round((electricity / total) * 100), color: '#E76F51', icon: Zap },
       { key: 'commute', label: 'Commute & Travel', value: commute, percent: Math.round((commute / total) * 100), color: '#2D6A4F', icon: Car },
-      { key: 'diet', label: 'Diet & Nutrition', value: diet, percent: Math.round((diet / total) * 100), color: '#52B788', icon: Utensils }
+      { key: 'lpg', label: 'Cooking Gas (LPG)', value: lpg, percent: Math.round((lpg / total) * 100), color: '#52B788', icon: Flame }
     ];
 
     // Find highest contributor
@@ -129,10 +115,10 @@ export default function App() {
   const chartData = useMemo(() => {
     if (!result?.breakdown) return null;
     return {
-      labels: ['Electricity', 'Commute', 'Diet'],
+      labels: ['Electricity', 'Commute', 'LPG Gas'],
       datasets: [
         {
-          data: [result.breakdown.electricity, result.breakdown.commute, result.breakdown.diet],
+          data: [result.breakdown.electricity, result.breakdown.commute, result.breakdown.lpg],
           backgroundColor: ['#E76F51', '#2D6A4F', '#52B788'],
           borderColor: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
           borderWidth: 3,
@@ -167,7 +153,8 @@ export default function App() {
   // Completion states for steps
   const isStep1Done = formData.electricityKWh > 0;
   const isStep2Done = formData.commuteKm >= 0 && Boolean(formData.commuteMode);
-  const isStep3Done = Boolean(formData.diet);
+  const isStep3Done = formData.lpgDays >= 0;
+  const estimatedLpgCarbon = formData.lpgDays > 0 ? (30 / formData.lpgDays) * LPG_CO2_PER_CYLINDER : 0;
 
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#132A13] flex flex-col items-center">
@@ -188,65 +175,25 @@ export default function App() {
               <p className="text-xs text-[#52796F] hidden sm:block">Smart Personal Carbon Footprint Tracker</p>
             </div>
           </div>
-
-          {/* Preset Quick Actions */}
-          <div className="hidden md:flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#52796F] mr-1">Quick Presets:</span>
-            {PRESETS.map((p, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => applyPreset(p.data)}
-                className="px-2.5 py-1 text-xs font-medium bg-[#EBF3EE] hover:bg-[#D8F3DC] text-[#2D6A4F] rounded-lg transition border border-[#DCE8DF] hover:border-[#B7E4C7]"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-[#EBF3EE] rounded-full text-xs font-semibold text-[#2D6A4F] border border-[#DCE8DF]">
-              <TreePine className="w-3.5 h-3.5 text-[#2D6A4F]" />
-              <span>Target: &lt; 2.5 t/yr</span>
-            </div>
-          </div>
         </div>
       </header>
 
-      {/* Main Container */}
+       
       <main className="max-w-6xl w-full px-4 sm:px-6 py-8 flex-1">
-        {/* Hero Tagline Banner */}
+        
         <div className="mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2EFE7]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF3EE] text-[#2D6A4F] text-xs font-bold mb-2 border border-[#D8F3DC]">
-              <Sparkles className="w-3.5 h-3.5 text-[#40916C]" />
-              Measure • Understand • Reduce
-            </div>
+
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B4332] tracking-tight">
               Audit Your Environmental Footprint
             </h1>
             <p className="text-sm text-[#52796F] mt-1 max-w-xl">
-              Calculate your monthly carbon emissions across energy, mobility, and diet with smart AI-generated reduction strategies.
+              Calculate your monthly carbon emissions across electricity, mobility, and cooking gas with smart AI-generated reduction strategies.
             </p>
-          </div>
-
-          {/* Quick preset selector for mobile */}
-          <div className="flex md:hidden flex-wrap justify-center gap-2">
-            {PRESETS.map((p, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => applyPreset(p.data)}
-                className="px-2.5 py-1 text-xs font-medium bg-[#EBF3EE] text-[#2D6A4F] rounded-md border border-[#DCE8DF]"
-              >
-                {p.label}
-              </button>
-            ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: Multi-Step Interactive Form (7 Cols) */}
           <div className="lg:col-span-7 bg-[#FFFFFF] rounded-2xl border border-[#DCE8DF] shadow-sm p-6 sm:p-7 relative overflow-hidden">
             
             {/* Step Header & Progress Bar */}
@@ -259,7 +206,7 @@ export default function App() {
                   <span className="text-xs text-[#52796F]">
                     {currentStep === 1 && '• Energy & Household'}
                     {currentStep === 2 && '• Daily Commute'}
-                    {currentStep === 3 && '• Food & Nutrition'}
+                    {currentStep === 3 && '• Cooking Gas (LPG)'}
                   </span>
                 </div>
                 <span className="text-xs font-bold text-[#2D6A4F]">
@@ -314,8 +261,8 @@ export default function App() {
                       : 'text-[#52796F] hover:bg-[#F4F7F5]'
                   }`}
                 >
-                  <Utensils className={`w-3.5 h-3.5 ${currentStep === 3 ? 'text-[#52B788]' : 'text-[#74C69D]'}`} />
-                  <span>3. Diet</span>
+                  <Flame className={`w-3.5 h-3.5 ${currentStep === 3 ? 'text-[#52B788]' : 'text-[#74C69D]'}`} />
+                  <span>3. LPG Gas</span>
                   {isStep3Done && <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F] ml-auto animate-pop" />}
                 </button>
               </div>
@@ -439,10 +386,11 @@ export default function App() {
                         const Icon = opt.icon;
                         const isSelected = formData.commuteMode === opt.id;
                         return (
-                          <div
+                          <button
                             key={opt.id}
+                            type="button"
                             onClick={() => setCommuteMode(opt.id)}
-                            className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
+                            className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
                               isSelected
                                 ? 'bg-[#EBF3EE] border-[#2D6A4F] ring-2 ring-[#2D6A4F]/20 shadow-xs'
                                 : 'bg-[#FFFFFF] border-[#DCE8DF] hover:border-[#B7E4C7] hover:bg-[#F9FBFA]'
@@ -464,7 +412,7 @@ export default function App() {
                               </div>
                               <p className="text-[11px] text-[#52796F] mt-0.5">{opt.desc}</p>
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -484,57 +432,87 @@ export default function App() {
                       onClick={() => setCurrentStep(3)}
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-sm font-semibold rounded-xl transition shadow-xs cursor-pointer"
                     >
-                      <span>Continue to Diet</span>
+                      <span>Continue to LPG Gas</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* STEP 3: Diet & Nutrition */}
+              {/* STEP 3: Cooking Gas (LPG) */}
               {currentStep === 3 && (
                 <div className="space-y-6">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#52796F] mb-3">
-                      Dietary Lifestyle Profile
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {DIET_OPTIONS.map((opt) => {
-                        const Icon = opt.icon;
-                        const isSelected = formData.diet === opt.id;
-                        return (
-                          <div
-                            key={opt.id}
-                            onClick={() => setDiet(opt.id)}
-                            className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
-                              isSelected
-                                ? 'bg-[#EBF3EE] border-[#2D6A4F] ring-2 ring-[#2D6A4F]/20 shadow-xs'
-                                : 'bg-[#FFFFFF] border-[#DCE8DF] hover:border-[#B7E4C7] hover:bg-[#F9FBFA]'
-                            }`}
-                          >
-                            <div
-                              className={`p-2 rounded-lg ${
-                                isSelected ? 'bg-[#2D6A4F] text-white' : 'bg-[#F4F7F5] text-[#52796F]'
-                              }`}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between">
-                                <span className={`text-xs font-bold ${isSelected ? 'text-[#1B4332]' : 'text-[#364F44]'}`}>
-                                  {opt.label}
-                                </span>
-                                {isSelected && <CheckCircle2 className="w-4 h-4 text-[#2D6A4F] animate-pop" />}
-                              </div>
-                              <p className="text-[11px] text-[#52796F] mt-0.5">{opt.desc}</p>
-                              <span className={`inline-block px-1.5 py-0.5 mt-2 rounded text-[10px] font-bold ${opt.badgeColor}`}>
-                                {opt.badge}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
+                  <div className="p-4 rounded-xl bg-[#F7FAF8] border border-[#DCE8DF]">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2 rounded-lg bg-[#EBF3EE] text-[#2D6A4F]">
+                          <Flame className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <label htmlFor="lpgDays" className="text-sm font-bold text-[#1B4332] block">
+                            14.2 kg LPG Cylinder Duration
+                          </label>
+                          <span className="text-xs text-[#52796F]">
+                            How many days does one domestic cylinder last?
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {formData.lpgDays > 0 ? (
+                          <>
+                            <span className="text-2xl font-black text-[#1B4332] font-mono">{formData.lpgDays}</span>
+                            <span className="text-xs font-bold text-[#52796F] ml-1">days</span>
+                          </>
+                        ) : (
+                          <span className="text-sm font-bold text-[#2D6A4F]">No LPG</span>
+                        )}
+                      </div>
                     </div>
+
+                    <input
+                      id="lpgDays"
+                      type="range"
+                      name="lpgDays"
+                      min="15"
+                      max="90"
+                      step="1"
+                      disabled={formData.lpgDays === 0}
+                      value={formData.lpgDays > 0 ? formData.lpgDays : 45}
+                      onChange={handleChange}
+                      className="w-full h-2 bg-[#DCE8DF] rounded-lg cursor-pointer accent-[#2D6A4F] disabled:opacity-40 disabled:cursor-not-allowed"
+                    />
+
+                    <div className="flex justify-between text-[11px] font-medium text-[#74C69D] mt-2">
+                      <span>High use (15 days)</span>
+                      <span>Average (45 days)</span>
+                      <span>Light use (90 days)</span>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-[#DCE8DF] flex items-center justify-between">
+                      <span className="text-xs text-[#52796F]">Electric / induction cooking only (no LPG)?</span>
+                      <button
+                        type="button"
+                        onClick={toggleLpgUsage}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                          formData.lpgDays === 0
+                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                            : 'bg-[#FFFFFF] text-[#2D6A4F] border-[#B7E4C7] hover:bg-[#EBF3EE]'
+                        }`}
+                      >
+                        {formData.lpgDays === 0 ? 'Using Electric Only' : 'No LPG Used'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Impact preview badge */}
+                  <div className="p-3.5 rounded-xl bg-[#EBF3EE] border border-[#D8F3DC] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#2D6A4F]">
+                      <Info className="w-4 h-4 shrink-0 text-[#2D6A4F]" />
+                      <span>Estimated Scope 1 LPG Impact (42.5 kg CO2 / cylinder):</span>
+                    </div>
+                    <span className="font-bold text-[#1B4332]">
+                      ~{estimatedLpgCarbon.toFixed(1)} kg CO2 / mo
+                    </span>
                   </div>
 
                   {/* Summary & Submit Action */}
@@ -550,8 +528,10 @@ export default function App() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[#52796F]">
-                      <span>Diet Profile:</span>
-                      <span className="font-semibold text-[#1B4332] capitalize">{formData.diet}</span>
+                      <span>Cooking Gas (LPG):</span>
+                      <span className="font-semibold text-[#1B4332]">
+                        {formData.lpgDays > 0 ? `1 cylinder / ${formData.lpgDays} days` : 'Electric / No LPG'}
+                      </span>
                     </div>
                   </div>
 
@@ -590,6 +570,15 @@ export default function App() {
 
           {/* RIGHT COLUMN: Visual Data Dashboard & Results (5 Cols) */}
           <div className="lg:col-span-5 bg-[#FFFFFF] rounded-2xl border border-[#DCE8DF] shadow-sm p-6 sm:p-7 min-h-[500px] flex flex-col justify-between">
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 p-3 rounded-xl bg-[#FEF3EE] border border-[#FCD5C7] flex items-start gap-2.5 text-xs text-[#9C3820]"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#E76F51]" />
+                <span>{error}</span>
+              </div>
+            )}
             {result ? (
               <div className="space-y-6">
                 {/* Result Top Summary Card */}
@@ -598,9 +587,7 @@ export default function App() {
                     <span className="text-xs font-bold uppercase tracking-wider text-[#52796F]">
                       Estimated Carbon Impact
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D8F3DC] text-[#2D6A4F]">
-                      <Award className="w-3 h-3" /> Live Audit
-                    </span>
+                    
                   </div>
 
                   <div className="flex items-baseline gap-2 mt-2">
@@ -619,6 +606,7 @@ export default function App() {
                 </div>
 
                 {/* Donut Chart Visualizer */}
+
                 <div className="relative py-2">
                   <div className="h-44 w-full flex items-center justify-center">
                     <Doughnut data={chartData} options={chartOptions} />
@@ -654,7 +642,6 @@ export default function App() {
                     Category Breakdown
                   </span>
                   {metrics?.items.map((item) => {
-                    const Icon = item.icon;
                     return (
                       <div key={item.key} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
@@ -711,18 +698,10 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Recalculate button */}
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={loading}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#EBF3EE] hover:bg-[#D8F3DC] text-[#2D6A4F] font-bold text-xs flex items-center justify-center gap-2 transition border border-[#B7E4C7] cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Refresh Calculations</span>
-                </button>
+                
               </div>
             ) : (
+              
               /* Empty State when no result calculated yet */
               <div className="h-full min-h-[380px] flex flex-col items-center justify-center text-center p-6 space-y-4">
                 <div className="w-16 h-16 rounded-2xl bg-[#EBF3EE] flex items-center justify-center text-[#2D6A4F] animate-float">
@@ -731,7 +710,7 @@ export default function App() {
                 <div>
                   <h3 className="text-base font-bold text-[#1B4332]">Ready for your Carbon Audit</h3>
                   <p className="text-xs text-[#52796F] max-w-xs mt-1">
-                    Complete the 3 quick steps on the left or select a preset to generate a breakdown chart and custom AI reduction plan.
+                    Complete the 3 quick steps on the left to generate a breakdown chart and custom AI reduction plan.
                   </p>
                 </div>
 
@@ -745,8 +724,8 @@ export default function App() {
                     <span className="text-[10px] font-semibold text-[#52796F]">Commute</span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#F7FAF8] border border-[#DCE8DF] text-center">
-                    <Utensils className="w-4 h-4 text-[#52B788] mx-auto mb-1" />
-                    <span className="text-[10px] font-semibold text-[#52796F]">Diet</span>
+                    <Flame className="w-4 h-4 text-[#52B788] mx-auto mb-1" />
+                    <span className="text-[10px] font-semibold text-[#52796F]">LPG Gas</span>
                   </div>
                 </div>
 
@@ -773,7 +752,6 @@ export default function App() {
             <span className="font-semibold text-[#1B4332]">EcoPulse AI</span>
             <span>— Empowering sustainable living choices</span>
           </div>
-          <span>Built with React, Vite & Tailwind CSS</span>
         </div>
       </footer>
     </div>

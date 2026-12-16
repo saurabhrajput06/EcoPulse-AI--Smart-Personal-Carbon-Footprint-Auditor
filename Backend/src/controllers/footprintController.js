@@ -1,34 +1,51 @@
-import { calculateCarbonFootprint } from '../models/footprintModel.js';
+import { FACTORS } from '../constants/factors.js';
+import { calculateCarbonFootprint } from '../utils/calculator.js';
 import { generateEcoPlan } from '../services/aiService.js';
 
-/**
- * Controller to handle carbon footprint calculation request
- */
 export const calculateFootprint = async (req, res) => {
   try {
-    const { electricityKWh = 0, commuteKm = 0, commuteMode = 'car', diet = 'vegetarian' } = req.body;
+    const {
+      electricityKWh = 0,
+      commuteKm = 0,
+      commuteMode = 'car',
+      lpgDays = 45
+    } = req.body ?? {};
 
-    // 1. Model calculations
+    const parsedElectricity = Number(electricityKWh);
+    const parsedCommuteKm = Number(commuteKm);
+    const parsedLpgDays = Number(lpgDays);
+
+    if (!Number.isFinite(parsedElectricity) || parsedElectricity < 0) {
+      return res.status(400).json({ error: 'electricityKWh must be a non-negative number' });
+    }
+    if (!Number.isFinite(parsedCommuteKm) || parsedCommuteKm < 0) {
+      return res.status(400).json({ error: 'commuteKm must be a non-negative number' });
+    }
+    if (!Number.isFinite(parsedLpgDays) || parsedLpgDays < 0) {
+      return res.status(400).json({ error: 'lpgDays must be a non-negative number' });
+    }
+    if (!Object.hasOwn(FACTORS.commutePerKm, commuteMode)) {
+      return res.status(400).json({ error: `Invalid commuteMode: ${commuteMode}` });
+    }
+
     const footprintData = calculateCarbonFootprint({
-      electricityKWh: Number(electricityKWh),
-      commuteKm: Number(commuteKm),
+      electricityKWh: parsedElectricity,
+      commuteKm: parsedCommuteKm,
       commuteMode,
-      diet
+      lpgDays: parsedLpgDays
     });
 
-    // 2. AI Action Plan generation (with fallback)
     const aiPlan = await generateEcoPlan({
       totalMonthlyCarbon: footprintData.totalMonthlyCarbon,
       electricityCarbon: footprintData.electricityCarbon,
-      electricityKWh: Number(electricityKWh),
+      electricityKWh: parsedElectricity,
       commuteCarbon: footprintData.commuteCarbon,
-      commuteKm: Number(commuteKm),
+      commuteKm: parsedCommuteKm,
       commuteMode,
-      dietCarbon: footprintData.dietCarbon,
-      diet
+      lpgCarbon: footprintData.lpgCarbon,
+      lpgDays: parsedLpgDays
     });
 
-    // 3. Return JSON response (identical structure)
     res.json({
       breakdown: footprintData.breakdown,
       totalMonthly: footprintData.totalMonthly,

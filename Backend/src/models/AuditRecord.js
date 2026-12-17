@@ -22,9 +22,19 @@ const auditRecordSchema = new mongoose.Schema({
     required: true,
     enum: ['car', 'bike', 'bus', 'metro']
   },
+  cookingFuelType: {
+    type: String,
+    enum: ['lpg', 'png', 'electric'],
+    default: 'lpg'
+  },
   cylinderDays: {
     type: Number,
-    required: true,
+    default: 0,
+    min: 0
+  },
+  pngScm: {
+    type: Number,
+    default: 0,
     min: 0
   },
   emissions: {
@@ -37,7 +47,7 @@ const auditRecordSchema = new mongoose.Schema({
   highestContributor: {
     type: String,
     required: true,
-    enum: ['Electricity', 'Commute', 'LPG']
+    enum: ['Electricity', 'Commute', 'LPG', 'Cooking Fuel']
   },
   aiRecommendations: {
     type: [String],

@@ -24,10 +24,7 @@ export default function Navbar() {
   return (
     <header className="w-full bg-white/85 backdrop-blur-md border-b border-gray-200/70 sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
-        >
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 group focus:outline-none">
           <div className="w-9 h-9 rounded-xl bg-[#15803D] text-white flex items-center justify-center shadow-xs group-hover:bg-[#166534] group-hover:scale-105 transition-all duration-200">
             <Leaf className="w-4 h-4 group-hover:-rotate-12 transition-transform duration-200" />
           </div>
@@ -36,18 +33,20 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav: Calculator & History only after login */}
         <nav className="hidden md:flex items-center gap-1">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
-          <NavLink to="/audit" className={navLinkClass}>
-            Calculator
-          </NavLink>
           {isAuthenticated && (
-            <NavLink to="/history" className={navLinkClass}>
-              My History
-            </NavLink>
+            <>
+              <NavLink to="/audit" className={navLinkClass}>
+                Calculator
+              </NavLink>
+              <NavLink to="/history" className={navLinkClass}>
+                My History
+              </NavLink>
+            </>
           )}
         </nav>
 
@@ -71,7 +70,7 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
+                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-[#15803D] hover:bg-emerald-50/60 transition"
               >
                 Login
               </Link>
@@ -102,13 +101,15 @@ export default function Navbar() {
             <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
               Home
             </NavLink>
-            <NavLink to="/audit" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              Calculator
-            </NavLink>
             {isAuthenticated && (
-              <NavLink to="/history" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-                My History
-              </NavLink>
+              <>
+                <NavLink to="/audit" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                  Calculator
+                </NavLink>
+                <NavLink to="/history" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                  My History
+                </NavLink>
+              </>
             )}
           </div>
           <div className="pt-3 border-t border-gray-100 flex items-center gap-2">

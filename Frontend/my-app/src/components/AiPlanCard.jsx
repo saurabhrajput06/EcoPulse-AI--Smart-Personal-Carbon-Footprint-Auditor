@@ -14,7 +14,7 @@ export default function AiPlanCard({ recommendations = [] }) {
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-5">
+    <section className="eco-card bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#15803D] flex items-center justify-center shrink-0">
@@ -23,7 +23,7 @@ export default function AiPlanCard({ recommendations = [] }) {
           <div>
             <h2 className="text-lg font-bold text-gray-900">AI 30-Day Reduction Plan</h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              {recommendations.length} personalized suggestions tailored to your electricity, commute, and LPG usage
+              {recommendations.length} personalized suggestions tailored to your electricity, commute, and cooking fuel usage
             </p>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function AiPlanCard({ recommendations = [] }) {
         {recommendations.map((tip, index) => (
           <div
             key={index}
-            className="group p-4 rounded-xl bg-gray-50/70 border border-gray-200/80 hover:bg-emerald-50/50 hover:border-emerald-300 hover:-translate-y-0.5 hover:shadow-xs transition-all duration-200 flex items-start gap-3"
+            className="eco-subcard group p-4 rounded-xl bg-gray-50/70 border border-gray-200/80 hover:bg-emerald-50/50 flex items-start gap-3"
           >
             <span className="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803D] group-hover:bg-[#15803D] group-hover:text-white transition-colors duration-200 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
               {index + 1}

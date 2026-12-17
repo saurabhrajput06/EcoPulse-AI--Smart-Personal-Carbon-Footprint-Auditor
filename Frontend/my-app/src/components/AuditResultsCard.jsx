@@ -13,6 +13,13 @@ export default function AuditResultsCard({ audit, showSaveBanner = false }) {
     const { energyCo2, commuteCo2, lpgCo2, totalMonthlyKg } = audit.emissions;
     const total = totalMonthlyKg || energyCo2 + commuteCo2 + lpgCo2 || 1;
 
+    const cookingLabel =
+      audit.cookingFuelType === 'png'
+        ? 'Cooking Fuel (PNG)'
+        : audit.cookingFuelType === 'electric'
+          ? 'Cooking (Electric)'
+          : 'Cooking Gas (LPG)';
+
     const items = [
       {
         key: 'Electricity',
@@ -29,24 +36,25 @@ export default function AuditResultsCard({ audit, showSaveBanner = false }) {
         color: CONTRIBUTOR_META.Commute.color
       },
       {
-        key: 'LPG',
-        label: CONTRIBUTOR_META.LPG.label,
+        key: 'Cooking Fuel',
+        label: cookingLabel,
         value: lpgCo2,
         percent: Math.round((lpgCo2 / total) * 100),
-        color: CONTRIBUTOR_META.LPG.color
+        color: CONTRIBUTOR_META['Cooking Fuel'].color
       }
     ];
 
     const topMeta = CONTRIBUTOR_META[audit.highestContributor] || CONTRIBUTOR_META.Electricity;
-    const topItem = items.find((i) => i.key === audit.highestContributor) || items[0];
+    const topKey = audit.highestContributor === 'LPG' ? 'Cooking Fuel' : audit.highestContributor;
+    const topItem = items.find((i) => i.key === topKey) || items[0];
 
-    return { items, topMeta, topItem };
+    return { items, topMeta, topItem, cookingLabel };
   }, [audit]);
 
   const chartData = useMemo(() => {
     if (!audit?.emissions) return null;
     return {
-      labels: ['Electricity', 'Commute', 'LPG Gas'],
+      labels: ['Electricity', 'Commute', 'Cooking Fuel'],
       datasets: [
         {
           data: [
@@ -57,7 +65,7 @@ export default function AuditResultsCard({ audit, showSaveBanner = false }) {
           backgroundColor: [
             CONTRIBUTOR_META.Electricity.color,
             CONTRIBUTOR_META.Commute.color,
-            CONTRIBUTOR_META.LPG.color
+            CONTRIBUTOR_META['Cooking Fuel'].color
           ],
           borderColor: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
           borderWidth: 3,

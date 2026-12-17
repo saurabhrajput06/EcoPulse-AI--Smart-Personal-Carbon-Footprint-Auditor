@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Leaf } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || '/audit';
 
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(formData);
-      navigate('/audit');
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please check your credentials.');
     } finally {
@@ -31,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-[0_10px_35px_rgba(17,24,39,0.06)] p-7 sm:p-9 space-y-6">
+      <div className="eco-card bg-white rounded-2xl border border-gray-200/80 shadow-[0_10px_35px_rgba(17,24,39,0.06)] p-7 sm:p-9 space-y-6">
         <div className="text-center space-y-2">
           <div className="w-10 h-10 rounded-xl bg-[#15803D] text-white flex items-center justify-center mx-auto">
             <Leaf className="w-5 h-5" />

@@ -65,3 +65,33 @@ input[type="range"].eco-slider:disabled::-webkit-slider-thumb {
   box-shadow: none;
   cursor: not-allowed;
 }
+
+/* Modern green border + greenish shadow hover for all cards */
+.eco-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.eco-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(21, 128, 61, 0.55);
+  box-shadow:
+    0 18px 42px -12px rgba(21, 128, 61, 0.22),
+    0 6px 18px -6px rgba(16, 185, 129, 0.16);
+}
+
+.eco-subcard {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.eco-subcard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(21, 128, 61, 0.55);
+  box-shadow:
+    0 12px 26px -8px rgba(21, 128, 61, 0.2),
+    0 4px 10px -4px rgba(16, 185, 129, 0.14);
+}

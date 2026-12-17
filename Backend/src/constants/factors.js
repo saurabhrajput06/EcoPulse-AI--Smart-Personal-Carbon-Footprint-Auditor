@@ -9,5 +9,8 @@ export const FACTORS = {
   },
 
   // ~42.5 kg CO2 per 14.2 kg domestic LPG cylinder
-  lpgPerCylinder: 42.5
+  lpgPerCylinder: 42.5,
+
+  // ~2.0 kg CO2 per SCM (Standard Cubic Meter) of PNG / Natural Gas (IPCC)
+  pngPerScm: 2.0
 };

@@ -28,7 +28,9 @@ export default function AuditPage() {
     electricityKwh: 140,
     commuteKm: 18,
     transportMode: 'bike',
-    cylinderDays: 45
+    cookingFuelType: 'lpg',
+    cylinderDays: 45,
+    pngScm: 15
   });
 
   const [result, setResult] = useState(null);
@@ -46,11 +48,8 @@ export default function AuditPage() {
     setFormData((prev) => ({ ...prev, transportMode: mode }));
   };
 
-  const toggleLpgUsage = () => {
-    setFormData((prev) => ({
-      ...prev,
-      cylinderDays: prev.cylinderDays === 0 ? 45 : 0
-    }));
+  const setCookingFuelType = (fuelType) => {
+    setFormData((prev) => ({ ...prev, cookingFuelType: fuelType }));
   };
 
   const handleSubmit = async (e) => {
@@ -77,13 +76,15 @@ export default function AuditPage() {
       EMISSION_FACTORS.COMMUTE_PER_KM[formData.transportMode] ??
       EMISSION_FACTORS.COMMUTE_PER_KM.car;
     const commute = (formData.commuteKm * 30 * factor).toFixed(1);
-    const lpg = (
-      formData.cylinderDays > 0
-        ? (30 / formData.cylinderDays) * EMISSION_FACTORS.LPG_PER_CYLINDER
-        : 0
-    ).toFixed(1);
 
-    return { energy, commute, lpg };
+    let cookingRaw = 0;
+    if (formData.cookingFuelType === 'png') {
+      cookingRaw = formData.pngScm * EMISSION_FACTORS.PNG_PER_SCM;
+    } else if (formData.cookingFuelType === 'lpg' && formData.cylinderDays > 0) {
+      cookingRaw = (30 / formData.cylinderDays) * EMISSION_FACTORS.LPG_PER_CYLINDER;
+    }
+
+    return { energy, commute, cooking: cookingRaw.toFixed(1) };
   }, [formData]);
 
   return (
@@ -99,14 +100,14 @@ export default function AuditPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: Clean 3-Step Input Card */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
+        <div className="eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
           {/* Step Tabs */}
           <div>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { id: 1, label: '1. Electricity', icon: Zap },
                 { id: 2, label: '2. Commute', icon: Car },
-                { id: 3, label: '3. LPG Gas', icon: Flame }
+                { id: 3, label: '3. Cooking Fuel', icon: Flame }
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = currentStep === tab.id;
@@ -264,10 +265,10 @@ export default function AuditPage() {
                           key={opt.id}
                           type="button"
                           onClick={() => setTransportMode(opt.id)}
-                          className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-start gap-3 ${
+                          className={`eco-subcard w-full text-left p-3.5 rounded-xl border cursor-pointer flex items-start gap-3 ${
                             isSelected
                               ? 'bg-emerald-50/70 border-[#15803D] shadow-xs'
-                              : 'bg-white border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/30 hover:-translate-y-0.5 hover:shadow-xs'
+                              : 'bg-white border-gray-200 hover:bg-emerald-50/35'
                           }`}
                         >
                           <div
@@ -318,21 +319,56 @@ export default function AuditPage() {
               </div>
             )}
 
-            {/* STEP 3: LPG Cylinder */}
+            {/* STEP 3: Cooking Fuel (LPG / PNG / Induction) */}
             {currentStep === 3 && (
               <div className="space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <label htmlFor="cylinderDays" className="text-sm font-semibold text-gray-900 block">
-                        14.2 kg LPG Cylinder Duration
-                      </label>
-                      <span className="text-xs text-gray-500">
-                        How many days does one cylinder last in your home?
-                      </span>
-                    </div>
+                {/* 3-Button Cooking Fuel Selector */}
+                <div>
+                  <span className="block text-xs font-semibold text-gray-700 mb-2.5">
+                    Select Cooking Fuel Type
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { id: 'lpg', title: 'LPG Cylinder', sub: '14.2 kg domestic' },
+                      { id: 'png', title: 'PNG Gas Line', sub: 'Piped natural gas' },
+                      { id: 'electric', title: 'Induction / Electric', sub: '0 direct CO2' }
+                    ].map((fuel) => {
+                      const active = formData.cookingFuelType === fuel.id;
+                      return (
+                        <button
+                          key={fuel.id}
+                          type="button"
+                          onClick={() => setCookingFuelType(fuel.id)}
+                          className={`eco-subcard text-left p-3 rounded-xl border cursor-pointer ${
+                            active
+                              ? 'bg-emerald-50/80 border-[#15803D] shadow-xs'
+                              : 'bg-white border-gray-200 hover:bg-emerald-50/35'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-bold text-gray-900">{fuel.title}</span>
+                            {active && <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" />}
+                          </div>
+                          <span className="text-[11px] text-gray-500 block mt-0.5">{fuel.sub}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                    {formData.cylinderDays > 0 ? (
+                {/* LPG Cylinder Input */}
+                {formData.cookingFuelType === 'lpg' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <label htmlFor="cylinderDays" className="text-sm font-semibold text-gray-900 block">
+                          14.2 kg LPG Cylinder Duration
+                        </label>
+                        <span className="text-xs text-gray-500">
+                          How many days does one cylinder last? ((30 / days) × 42.5)
+                        </span>
+                      </div>
+
                       <div className="flex items-center gap-1.5">
                         <input
                           id="cylinderDays-input"
@@ -345,58 +381,96 @@ export default function AuditPage() {
                         />
                         <span className="text-xs font-medium text-gray-500">days</span>
                       </div>
-                    ) : (
-                      <span className="text-xs font-semibold text-[#15803D] bg-emerald-50 px-2.5 py-1 rounded-lg">
-                        No LPG Used
-                      </span>
-                    )}
-                  </div>
+                    </div>
 
-                  <div>
-                    <input
-                      id="cylinderDays"
-                      type="range"
-                      min="15"
-                      max="90"
-                      step="1"
-                      disabled={formData.cylinderDays === 0}
-                      value={
-                        formData.cylinderDays > 0
-                          ? Math.min(90, Math.max(15, formData.cylinderDays))
-                          : 45
-                      }
-                      onChange={(e) => updateNumericField('cylinderDays', e.target.value, 1, 180)}
-                      style={{
-                        background: getSliderBackground(
-                          formData.cylinderDays > 0 ? formData.cylinderDays : 45,
-                          15,
-                          90,
-                          formData.cylinderDays === 0
-                        )
-                      }}
-                      className="eco-slider w-full disabled:opacity-50"
-                    />
-                    <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
-                      <span>15 days (Heavy)</span>
-                      <span>45 days (Average)</span>
-                      <span>90 days (Light)</span>
+                    <div>
+                      <input
+                        id="cylinderDays"
+                        type="range"
+                        min="15"
+                        max="90"
+                        step="1"
+                        value={Math.min(90, Math.max(15, formData.cylinderDays))}
+                        onChange={(e) => updateNumericField('cylinderDays', e.target.value, 1, 180)}
+                        style={{ background: getSliderBackground(formData.cylinderDays, 15, 90) }}
+                        className="eco-slider w-full"
+                      />
+                      <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                        <span>15 days (Heavy)</span>
+                        <span>45 days (Average)</span>
+                        <span>90 days (Light)</span>
+                      </div>
                     </div>
                   </div>
+                )}
 
-                  <label className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-600 cursor-pointer">
-                    <span>Using electric / induction cooking only (no LPG)</span>
-                    <input
-                      type="checkbox"
-                      checked={formData.cylinderDays === 0}
-                      onChange={toggleLpgUsage}
-                      className="w-4 h-4 accent-[#15803D] rounded cursor-pointer"
-                    />
-                  </label>
-                </div>
+                {/* PNG Gas Line Input */}
+                {formData.cookingFuelType === 'png' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <label htmlFor="pngScm" className="text-sm font-semibold text-gray-900 block">
+                          Monthly PNG Consumption (SCM)
+                        </label>
+                        <span className="text-xs text-gray-500">
+                          Check Standard Cubic Meters on your piped gas bill (SCM × 2.0)
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          id="pngScm-input"
+                          type="number"
+                          min="0"
+                          max="300"
+                          value={formData.pngScm}
+                          onChange={(e) => updateNumericField('pngScm', e.target.value, 0, 300)}
+                          className="w-20 px-2.5 py-1.5 rounded-lg border border-gray-200 text-right text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+                        />
+                        <span className="text-xs font-medium text-gray-500">SCM</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <input
+                        id="pngScm"
+                        type="range"
+                        min="0"
+                        max="80"
+                        step="1"
+                        value={Math.min(80, Math.max(0, formData.pngScm))}
+                        onChange={(e) => updateNumericField('pngScm', e.target.value, 0, 300)}
+                        style={{ background: getSliderBackground(formData.pngScm, 0, 80) }}
+                        className="eco-slider w-full"
+                      />
+                      <div className="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                        <span>0 SCM</span>
+                        <span>40 SCM</span>
+                        <span>80+ SCM</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Induction / Electric Note */}
+                {formData.cookingFuelType === 'electric' && (
+                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
+                    <span className="font-semibold text-gray-900 block mb-1">
+                      Direct Cooking Fuel Emissions: 0 kg CO2
+                    </span>
+                    Electricity used by induction cooktops or electric kettles is already included in your Step 1 electricity kWh input.
+                  </div>
+                )}
 
                 <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
-                  <span className="text-gray-600">Estimated LPG Impact (42.5 kg/cylinder)</span>
-                  <span className="font-semibold text-[#15803D]">~{preview.lpg} kg CO2 / mo</span>
+                  <span className="text-gray-600">
+                    {formData.cookingFuelType === 'png'
+                      ? 'Estimated PNG Impact (2.0 kg CO2 / SCM)'
+                      : formData.cookingFuelType === 'electric'
+                        ? 'Estimated Direct Cooking Fuel Impact'
+                        : 'Estimated LPG Impact (42.5 kg / cylinder)'}
+                  </span>
+                  <span className="font-semibold text-[#15803D]">~{preview.cooking} kg CO2 / mo</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
@@ -424,7 +498,7 @@ export default function AuditPage() {
         </div>
 
         {/* RIGHT COLUMN: Clean White Results Card */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-7 min-h-[460px] flex flex-col justify-between">
+        <div className="eco-card lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-7 min-h-[460px] flex flex-col justify-between">
           {error && (
             <div
               role="alert"

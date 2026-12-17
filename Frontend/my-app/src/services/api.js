@@ -40,4 +40,14 @@ export const fetchAuditHistoryRequest = async () => {
   return data;
 };
 
+export const deleteAuditRequest = async (id) => {
+  const { data } = await api.delete(`/api/audit/${id}`);
+  return data;
+};
+
+export const clearAuditHistoryRequest = async () => {
+  const { data } = await api.delete('/api/audit/history');
+  return data;
+};
+
 export default api;

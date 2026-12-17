@@ -3,6 +3,7 @@ import { Car, Bike, Bus, Train, Zap, Flame } from 'lucide-react';
 export const EMISSION_FACTORS = {
   ELECTRICITY_PER_KWH: 0.82,
   LPG_PER_CYLINDER: 42.5,
+  PNG_PER_SCM: 2.0,
   COMMUTE_PER_KM: {
     car: 0.2,
     bike: 0.1,
@@ -57,6 +58,12 @@ export const CONTRIBUTOR_META = {
   },
   LPG: {
     label: 'Cooking Gas (LPG)',
+    color: '#52B788',
+    badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+    icon: Flame
+  },
+  'Cooking Fuel': {
+    label: 'Cooking Fuel (LPG / PNG)',
     color: '#52B788',
     badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
     icon: Flame

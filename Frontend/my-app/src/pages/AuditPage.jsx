@@ -187,7 +187,7 @@ export default function AuditPage() {
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
-                  <span className="text-gray-600">Estimated Electricity Impact (0.82 kg/kWh)</span>
+                  <span className="text-gray-600">Estimated Electricity Impact</span>
                   <span className="font-semibold text-[#15803D]">~{preview.energy} kg CO2 / mo</span>
                 </div>
 
@@ -265,28 +265,23 @@ export default function AuditPage() {
                           key={opt.id}
                           type="button"
                           onClick={() => setTransportMode(opt.id)}
-                          className={`eco-subcard w-full text-left p-3.5 rounded-xl border cursor-pointer flex items-start gap-3 ${
+                          className={`eco-subcard w-full text-left p-3.5 rounded-xl border cursor-pointer flex items-center gap-3 ${
                             isSelected
                               ? 'bg-emerald-50/70 border-[#15803D] shadow-xs'
                               : 'bg-white border-gray-200 hover:bg-emerald-50/35'
                           }`}
                         >
                           <div
-                            className={`p-2 rounded-lg ${
+                            className={`p-2 rounded-lg shrink-0 ${
                               isSelected ? 'bg-[#15803D] text-white' : 'bg-gray-100 text-gray-600'
                             }`}
                           >
                             <Icon className="w-4 h-4" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-gray-900">{opt.label}</span>
-                              {isSelected && <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />}
-                            </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
-                              {opt.desc} • {opt.factorLabel}
-                            </p>
-                          </div>
+                          <span className="text-xs font-semibold text-gray-900 flex-1 truncate">
+                            {opt.label}
+                          </span>
+                          {isSelected && <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />}
                         </button>
                       );
                     })}
@@ -329,9 +324,9 @@ export default function AuditPage() {
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {[
-                      { id: 'lpg', title: 'LPG Cylinder', sub: '14.2 kg domestic' },
-                      { id: 'png', title: 'PNG Gas Line', sub: 'Piped natural gas' },
-                      { id: 'electric', title: 'Induction / Electric', sub: '0 direct CO2' }
+                      { id: 'lpg', title: 'LPG Cylinder' },
+                      { id: 'png', title: 'PNG Gas Line' },
+                      { id: 'electric', title: 'Induction / Electric' }
                     ].map((fuel) => {
                       const active = formData.cookingFuelType === fuel.id;
                       return (
@@ -339,17 +334,14 @@ export default function AuditPage() {
                           key={fuel.id}
                           type="button"
                           onClick={() => setCookingFuelType(fuel.id)}
-                          className={`eco-subcard text-left p-3 rounded-xl border cursor-pointer ${
+                          className={`eco-subcard flex items-center justify-between gap-2 p-3.5 rounded-xl border cursor-pointer ${
                             active
                               ? 'bg-emerald-50/80 border-[#15803D] shadow-xs'
                               : 'bg-white border-gray-200 hover:bg-emerald-50/35'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-xs font-bold text-gray-900">{fuel.title}</span>
-                            {active && <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" />}
-                          </div>
-                          <span className="text-[11px] text-gray-500 block mt-0.5">{fuel.sub}</span>
+                          <span className="text-xs font-bold text-gray-900">{fuel.title}</span>
+                          {active && <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />}
                         </button>
                       );
                     })}
@@ -362,10 +354,10 @@ export default function AuditPage() {
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <label htmlFor="cylinderDays" className="text-sm font-semibold text-gray-900 block">
-                          14.2 kg LPG Cylinder Duration
+                          LPG Cylinder Duration
                         </label>
                         <span className="text-xs text-gray-500">
-                          How many days does one cylinder last? ((30 / days) × 42.5)
+                          How many days does one cylinder last?
                         </span>
                       </div>
 
@@ -410,10 +402,10 @@ export default function AuditPage() {
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <label htmlFor="pngScm" className="text-sm font-semibold text-gray-900 block">
-                          Monthly PNG Consumption (SCM)
+                          Monthly PNG Consumption
                         </label>
                         <span className="text-xs text-gray-500">
-                          Check Standard Cubic Meters on your piped gas bill (SCM × 2.0)
+                          Enter monthly usage (SCM) from your piped gas bill
                         </span>
                       </div>
 
@@ -465,10 +457,10 @@ export default function AuditPage() {
                 <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100 flex items-center justify-between text-xs">
                   <span className="text-gray-600">
                     {formData.cookingFuelType === 'png'
-                      ? 'Estimated PNG Impact (2.0 kg CO2 / SCM)'
+                      ? 'Estimated PNG Impact'
                       : formData.cookingFuelType === 'electric'
-                        ? 'Estimated Direct Cooking Fuel Impact'
-                        : 'Estimated LPG Impact (42.5 kg / cylinder)'}
+                        ? 'Estimated Cooking Fuel Impact'
+                        : 'Estimated LPG Impact'}
                   </span>
                   <span className="font-semibold text-[#15803D]">~{preview.cooking} kg CO2 / mo</span>
                 </div>

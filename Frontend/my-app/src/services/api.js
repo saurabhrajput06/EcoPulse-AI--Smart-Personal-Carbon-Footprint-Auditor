@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const DEFAULT_API_URL = import.meta.env.PROD
+  ? 'https://ecopulse-ai-smart-personal-carbon.onrender.com'
+  : 'http://localhost:5000';
+
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/$/, '');
 export const TOKEN_STORAGE_KEY = 'ecopulse_token';
 export const USER_STORAGE_KEY = 'ecopulse_user';
 

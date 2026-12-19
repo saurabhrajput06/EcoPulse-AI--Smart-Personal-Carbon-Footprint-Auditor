@@ -84,6 +84,6 @@ export const INDIA_BENCHMARKS = [
   {
     metric: '85% Lower / km',
     title: 'Metro (0.03) vs Car (0.20)',
-    detail: 'Per-km emission savings on urban daily commutes'
+    detail: 'Scope 3 commute savings on daily urban travel'
   }
 ];

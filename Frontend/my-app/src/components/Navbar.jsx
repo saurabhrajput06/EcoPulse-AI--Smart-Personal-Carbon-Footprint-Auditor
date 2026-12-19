@@ -1,12 +1,37 @@
-import { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Leaf, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navRef = useRef(null);
+  const pillRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const navEl = navRef.current;
+      const pillEl = pillRef.current;
+      if (!navEl || !pillEl) return;
+
+      const activeLink = navEl.querySelector('a[aria-current="page"]');
+      if (activeLink) {
+        pillEl.style.width = `${activeLink.offsetWidth}px`;
+        pillEl.style.transform = `translateX(${activeLink.offsetLeft}px)`;
+        pillEl.style.opacity = '1';
+      } else {
+        pillEl.style.opacity = '0';
+      }
+    };
+
+    updatePill();
+    window.addEventListener('resize', updatePill);
+    return () => window.removeEventListener('resize', updatePill);
+  }, [location.pathname, isAuthenticated]);
 
   const handleLogout = () => {
     setMobileOpen(false);
@@ -14,10 +39,17 @@ export default function Navbar() {
     navigate('/');
   };
 
-  const navLinkClass = ({ isActive }) =>
-    `px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]/30 ${
+  const desktopLinkClass = ({ isActive }) =>
+    `relative z-10 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]/30 ${
       isActive
-        ? 'bg-emerald-50 text-[#15803D] font-semibold border border-emerald-200/80 shadow-2xs'
+        ? 'text-[#15803D]'
+        : 'text-gray-600 hover:text-[#15803D]'
+    }`;
+
+  const mobileLinkClass = ({ isActive }) =>
+    `px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 focus:outline-none ${
+      isActive
+        ? 'bg-emerald-50 text-[#15803D] border border-emerald-200/80'
         : 'text-gray-600 hover:text-[#15803D] hover:bg-emerald-50/60'
     }`;
 
@@ -33,17 +65,22 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Nav: Calculator & History only after login */}
-        <nav className="hidden md:flex items-center gap-1">
-          <NavLink to="/" end className={navLinkClass}>
+        {/* Desktop Nav with smooth sliding pill */}
+        <nav ref={navRef} className="hidden md:flex items-center gap-1 relative">
+          <span
+            ref={pillRef}
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 rounded-lg bg-emerald-50 border border-emerald-200/80 shadow-2xs pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] opacity-0"
+          />
+          <NavLink to="/" end className={desktopLinkClass}>
             Home
           </NavLink>
           {isAuthenticated && (
             <>
-              <NavLink to="/audit" className={navLinkClass}>
+              <NavLink to="/audit" className={desktopLinkClass}>
                 Calculator
               </NavLink>
-              <NavLink to="/history" className={navLinkClass}>
+              <NavLink to="/history" className={desktopLinkClass}>
                 My History
               </NavLink>
             </>
@@ -96,17 +133,17 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-white px-4 py-4 space-y-2">
+        <div className="md:hidden border-t border-gray-200 bg-white px-4 py-4 space-y-2 animate-smooth-in">
           <div className="flex flex-col gap-1">
-            <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
+            <NavLink to="/" end className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
               Home
             </NavLink>
             {isAuthenticated && (
               <>
-                <NavLink to="/audit" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                <NavLink to="/audit" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
                   Calculator
                 </NavLink>
-                <NavLink to="/history" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                <NavLink to="/history" className={mobileLinkClass} onClick={() => setMobileOpen(false)}>
                   My History
                 </NavLink>
               </>

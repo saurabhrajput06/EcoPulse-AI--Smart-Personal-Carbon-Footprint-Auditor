@@ -101,9 +101,17 @@ export default function AuditPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: Clean 3-Step Input Card */}
         <div className="no-print eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
-          {/* Step Tabs */}
+          {/* Step Tabs with smooth sliding indicator */}
           <div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="relative grid grid-cols-3 p-1 rounded-xl bg-gray-100/80 border border-gray-200/70">
+              <span
+                aria-hidden="true"
+                className="absolute top-1 bottom-1 left-1 rounded-lg bg-white border border-emerald-200/90 shadow-xs pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  width: 'calc((100% - 8px) / 3)',
+                  transform: `translateX(${(currentStep - 1) * 100}%)`
+                }}
+              />
               {[
                 { id: 1, label: '1. Electricity', icon: Zap },
                 { id: 2, label: '2. Commute', icon: Car },
@@ -116,10 +124,8 @@ export default function AuditPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setCurrentStep(tab.id)}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                      active
-                        ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
-                        : 'bg-gray-50 text-gray-600 border border-gray-200/70 hover:bg-gray-100'
+                    className={`relative z-10 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-colors duration-300 cursor-pointer ${
+                      active ? 'text-[#15803D]' : 'text-gray-600 hover:text-[#15803D]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -131,7 +137,7 @@ export default function AuditPage() {
 
             <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mt-3">
               <div
-                className="h-full bg-[#15803D] rounded-full transition-all duration-300"
+                className="h-full bg-[#15803D] rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ width: `${(currentStep / 3) * 100}%` }}
               />
             </div>
@@ -140,7 +146,7 @@ export default function AuditPage() {
           <form onSubmit={handleSubmit}>
             {/* STEP 1: Electricity */}
             {currentStep === 1 && (
-              <div className="space-y-6">
+              <div key="step-1" className="animate-smooth-in space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -206,7 +212,7 @@ export default function AuditPage() {
 
             {/* STEP 2: Commute */}
             {currentStep === 2 && (
-              <div className="space-y-6">
+              <div key="step-2" className="animate-smooth-in space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -316,7 +322,7 @@ export default function AuditPage() {
 
             {/* STEP 3: Cooking Fuel (LPG / PNG / Induction) */}
             {currentStep === 3 && (
-              <div className="space-y-6">
+              <div key="step-3" className="animate-smooth-in space-y-6">
                 {/* 3-Button Cooking Fuel Selector */}
                 <div>
                   <span className="block text-xs font-semibold text-gray-700 mb-2.5">
@@ -350,7 +356,7 @@ export default function AuditPage() {
 
                 {/* LPG Cylinder Input */}
                 {formData.cookingFuelType === 'lpg' && (
-                  <div className="space-y-4">
+                  <div key="fuel-lpg" className="animate-smooth-in space-y-4">
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <label htmlFor="cylinderDays" className="text-sm font-semibold text-gray-900 block">
@@ -398,7 +404,7 @@ export default function AuditPage() {
 
                 {/* PNG Gas Line Input */}
                 {formData.cookingFuelType === 'png' && (
-                  <div className="space-y-4">
+                  <div key="fuel-png" className="animate-smooth-in space-y-4">
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <label htmlFor="pngScm" className="text-sm font-semibold text-gray-900 block">
@@ -446,7 +452,7 @@ export default function AuditPage() {
 
                 {/* Induction / Electric Note */}
                 {formData.cookingFuelType === 'electric' && (
-                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
+                  <div key="fuel-electric" className="animate-smooth-in p-4 rounded-xl bg-gray-50 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
                     <span className="font-semibold text-gray-900 block mb-1">
                       Direct Cooking Fuel Emissions: 0 kg CO2
                     </span>
@@ -494,7 +500,7 @@ export default function AuditPage() {
           {error && (
             <div
               role="alert"
-              className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700"
+              className="animate-smooth-in mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -502,9 +508,11 @@ export default function AuditPage() {
           )}
 
           {result ? (
-            <AuditResultsCard audit={result} showSaveBanner />
+            <div key={result.id} className="animate-smooth-in">
+              <AuditResultsCard audit={result} showSaveBanner />
+            </div>
           ) : (
-            <div className="h-full min-h-[380px] flex flex-col items-center justify-center text-center p-4 space-y-4">
+            <div key="empty-audit" className="animate-smooth-in h-full min-h-[380px] flex flex-col items-center justify-center text-center p-4 space-y-4">
               <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#15803D] flex items-center justify-center">
                 <Leaf className="w-6 h-6" />
               </div>
@@ -530,12 +538,13 @@ export default function AuditPage() {
 
       {/* Standalone AI Reduction Plan Card Below */}
       {result?.aiRecommendations?.length > 0 && (
-        <AiPlanCard
-          key={result.id}
-          recommendations={result.aiRecommendations}
-          totalMonthlyKg={result.emissions?.totalMonthlyKg ?? 0}
-          highestContributor={result.highestContributor}
-        />
+        <div key={`plan-${result.id}`} className="animate-smooth-in">
+          <AiPlanCard
+            recommendations={result.aiRecommendations}
+            totalMonthlyKg={result.emissions?.totalMonthlyKg ?? 0}
+            highestContributor={result.highestContributor}
+          />
+        </div>
       )}
     </div>
   );

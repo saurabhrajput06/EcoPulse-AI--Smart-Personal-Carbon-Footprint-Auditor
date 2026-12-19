@@ -180,7 +180,7 @@ export default function AuditResultsCard({ audit, showSaveBanner = false }) {
             </div>
             <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-full transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
                   width: `${Math.max(item.percent, 4)}%`,
                   backgroundColor: item.color

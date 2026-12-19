@@ -50,7 +50,7 @@ export default function RegisterPage() {
         {error && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2"
+            className="animate-smooth-in p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2"
           >
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -70,7 +70,7 @@ export default function RegisterPage() {
               value={formData.name}
               onChange={handleChange}
               placeholder="enter your name..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
             />
           </div>
 
@@ -86,7 +86,7 @@ export default function RegisterPage() {
               value={formData.email}
               onChange={handleChange}
               placeholder="example@gmail.com"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
             />
           </div>
 
@@ -103,14 +103,14 @@ export default function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               placeholder="minimum 6 characters..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#15803D]/20 focus:border-[#15803D]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold transition disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold transition-all duration-300 hover:shadow-sm disabled:opacity-60 cursor-pointer"
           >
             {loading ? 'Creating account...' : 'Confirm'}
           </button>

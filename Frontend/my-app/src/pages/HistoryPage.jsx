@@ -139,7 +139,7 @@ export default function HistoryPage() {
           )}
 
           {audits.length > 0 && confirmClearAll && (
-            <div className="flex items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">
+            <div className="animate-smooth-in flex items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">
               <span className="text-xs font-semibold text-red-800">Delete all {audits.length}?</span>
               <button
                 type="button"
@@ -323,17 +323,22 @@ export default function HistoryPage() {
             </div>
 
             <div className="eco-card lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.04)] p-6 sm:p-7">
-              {selectedAudit && <AuditResultsCard audit={selectedAudit} />}
+              {selectedAudit && (
+                <div key={selectedAudit._id} className="animate-smooth-in">
+                  <AuditResultsCard audit={selectedAudit} />
+                </div>
+              )}
             </div>
           </div>
 
           {selectedAudit?.aiRecommendations?.length > 0 && (
-            <AiPlanCard
-              key={selectedAudit._id}
-              recommendations={selectedAudit.aiRecommendations}
-              totalMonthlyKg={selectedAudit.emissions?.totalMonthlyKg ?? 0}
-              highestContributor={selectedAudit.highestContributor}
-            />
+            <div key={`hist-plan-${selectedAudit._id}`} className="animate-smooth-in">
+              <AiPlanCard
+                recommendations={selectedAudit.aiRecommendations}
+                totalMonthlyKg={selectedAudit.emissions?.totalMonthlyKg ?? 0}
+                highestContributor={selectedAudit.highestContributor}
+              />
+            </div>
           )}
         </>
       )}

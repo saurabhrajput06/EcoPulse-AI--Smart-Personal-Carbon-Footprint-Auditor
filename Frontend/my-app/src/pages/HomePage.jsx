@@ -24,7 +24,7 @@ const HOW_IT_WORKS = [
   {
     step: '02',
     title: 'Visual Breakdown & Peak Alert',
-    desc: 'View your Scope 1 & Scope 2 emissions on a clean Doughnut chart with your highest contributor highlighted.',
+    desc: 'View your Scope 1, 2 & 3 emissions on a clean Doughnut chart with your highest contributor highlighted.',
     icon: BarChart3
   },
   {
@@ -116,8 +116,9 @@ export default function HomePage() {
 
             <div className="pt-3 flex flex-wrap items-center justify-center gap-2.5 text-xs">
               {[
-                { tag: 'Scope 1', text: 'LPG / PNG & Commute' },
+                { tag: 'Scope 1', text: 'LPG / PNG Cooking Fuel' },
                 { tag: 'Scope 2', text: '0.82 kg/kWh CEA Grid' },
+                { tag: 'Scope 3', text: 'Daily Commute & Transit' },
                 { tag: 'AI Plan', text: '6-Tip 30-Day Roadmap' }
               ].map((item) => (
                 <span

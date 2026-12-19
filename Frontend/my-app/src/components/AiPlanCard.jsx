@@ -239,13 +239,13 @@ export default function AiPlanCard({
             >
               {/* Checkbox */}
               <span
-                className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-all duration-300 ${
                   isChecked
-                    ? 'bg-[#15803D] border-[#15803D] text-white'
-                    : 'bg-white border-gray-300 text-transparent'
+                    ? 'bg-[#15803D] border-[#15803D] text-white scale-105'
+                    : 'bg-white border-gray-300 text-transparent scale-100'
                 }`}
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className={`w-3.5 h-3.5 transition-transform duration-200 ${isChecked ? 'scale-100' : 'scale-50'}`} />
               </span>
 
               <div className="flex-1 min-w-0 space-y-2">

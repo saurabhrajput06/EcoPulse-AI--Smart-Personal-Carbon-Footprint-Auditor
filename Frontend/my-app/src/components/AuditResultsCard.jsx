@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Printer } from 'lucide-react';
 import { CONTRIBUTOR_META } from '../constants/emissionConfig';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -101,17 +101,28 @@ export default function AuditResultsCard({ audit, showSaveBanner = false }) {
           <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
             Estimated Carbon Impact
           </span>
-          {showSaveBanner && (
-            audit.savedToHistory ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
-                <CheckCircle2 className="w-3 h-3" /> Saved
-              </span>
-            ) : (
-              <Link to="/login" className="text-[11px] font-semibold text-[#15803D] hover:underline">
-                Sign in to save
-              </Link>
-            )
-          )}
+          <div className="flex items-center gap-2">
+            {showSaveBanner && (
+              audit.savedToHistory ? (
+                <span className="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                  <CheckCircle2 className="w-3 h-3" /> Saved
+                </span>
+              ) : (
+                <Link to="/login" className="no-print text-[11px] font-semibold text-[#15803D] hover:underline">
+                  Sign in to save
+                </Link>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#15803D] bg-emerald-50 hover:bg-[#15803D] hover:text-white border border-emerald-200 transition cursor-pointer"
+              title="Print or save audit summary as PDF"
+            >
+              <Printer className="w-3 h-3" />
+              <span>Print / Save PDF</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex items-baseline gap-2 mt-1.5">

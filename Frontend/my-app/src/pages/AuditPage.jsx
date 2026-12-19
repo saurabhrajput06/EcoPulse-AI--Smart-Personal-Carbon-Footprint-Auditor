@@ -89,7 +89,7 @@ export default function AuditPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div>
+      <div className="no-print">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
           Carbon Footprint Calculator
         </h1>
@@ -100,7 +100,7 @@ export default function AuditPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: Clean 3-Step Input Card */}
-        <div className="eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
+        <div className="no-print eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-6 sm:p-8 space-y-6">
           {/* Step Tabs */}
           <div>
             <div className="grid grid-cols-3 gap-2">
@@ -530,7 +530,12 @@ export default function AuditPage() {
 
       {/* Standalone AI Reduction Plan Card Below */}
       {result?.aiRecommendations?.length > 0 && (
-        <AiPlanCard recommendations={result.aiRecommendations} />
+        <AiPlanCard
+          key={result.id}
+          recommendations={result.aiRecommendations}
+          totalMonthlyKg={result.emissions?.totalMonthlyKg ?? 0}
+          highestContributor={result.highestContributor}
+        />
       )}
     </div>
   );

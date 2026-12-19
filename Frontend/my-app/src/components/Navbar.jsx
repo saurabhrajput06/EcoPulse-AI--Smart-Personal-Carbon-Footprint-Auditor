@@ -22,7 +22,7 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="w-full bg-white/85 backdrop-blur-md border-b border-gray-200/70 sticky top-0 z-40">
+    <header className="no-print w-full bg-white/85 backdrop-blur-md border-b border-gray-200/70 sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group focus:outline-none">
           <div className="w-9 h-9 rounded-xl bg-[#15803D] text-white flex items-center justify-center shadow-xs group-hover:bg-[#166534] group-hover:scale-105 transition-all duration-200">

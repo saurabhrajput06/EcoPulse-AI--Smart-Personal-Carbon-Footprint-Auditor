@@ -95,3 +95,21 @@ input[type="range"].eco-slider:disabled::-webkit-slider-thumb {
     0 12px 26px -8px rgba(21, 128, 61, 0.2),
     0 4px 10px -4px rgba(16, 185, 129, 0.14);
 }
+
+/* Clean PDF / Print formatting */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .eco-card,
+  .eco-subcard {
+    box-shadow: none !important;
+    transform: none !important;
+    break-inside: avoid;
+  }
+}

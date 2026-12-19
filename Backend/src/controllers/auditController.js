@@ -87,7 +87,8 @@ export const calculateAudit = async (req, res) => {
       lpgCo2: emissions.lpgCo2,
       cookingFuelType,
       cylinderDays: effectiveCylinderDays,
-      pngScm: effectivePngScm
+      pngScm: effectivePngScm,
+      highestContributor
     });
 
     const record = await AuditRecord.create({

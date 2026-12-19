@@ -17,6 +17,7 @@ import {
 import { CONTRIBUTOR_META } from '../constants/emissionConfig';
 import AuditResultsCard from '../components/AuditResultsCard';
 import AiPlanCard from '../components/AiPlanCard';
+import HistoryTrendChart from '../components/HistoryTrendChart';
 
 const formatDate = (isoDate) =>
   new Date(isoDate).toLocaleDateString('en-IN', {
@@ -115,7 +116,7 @@ export default function HistoryPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
             My Carbon Audit History
@@ -204,7 +205,7 @@ export default function HistoryPage() {
       ) : (
         <>
           {/* Summary Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="eco-card bg-white rounded-2xl border border-gray-200/80 p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)]">
               <span className="text-xs font-medium text-gray-500">Total Saved Audits</span>
               <div className="text-3xl font-bold text-gray-900 mt-1">{stats?.totalAudits ?? 0}</div>
@@ -243,9 +244,12 @@ export default function HistoryPage() {
             </div>
           </div>
 
+          {/* Monthly Trend Line Chart */}
+          <HistoryTrendChart audits={audits} />
+
           {/* Past Audits + Selected Detail */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.04)] overflow-hidden">
+            <div className="no-print eco-card lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-[0_8px_30px_rgba(17,24,39,0.04)] overflow-hidden">
               <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 className="text-sm font-bold text-gray-900">Past Audits</h2>
                 <span className="text-xs text-gray-400">Select an audit or delete individually</span>
@@ -324,7 +328,12 @@ export default function HistoryPage() {
           </div>
 
           {selectedAudit?.aiRecommendations?.length > 0 && (
-            <AiPlanCard recommendations={selectedAudit.aiRecommendations} />
+            <AiPlanCard
+              key={selectedAudit._id}
+              recommendations={selectedAudit.aiRecommendations}
+              totalMonthlyKg={selectedAudit.emissions?.totalMonthlyKg ?? 0}
+              highestContributor={selectedAudit.highestContributor}
+            />
           )}
         </>
       )}

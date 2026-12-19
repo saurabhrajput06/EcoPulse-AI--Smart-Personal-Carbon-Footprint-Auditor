@@ -114,17 +114,20 @@ export default function HomePage() {
               </div>
             )}
 
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500">
-              {['Scope 2: 0.82 kg/kWh Grid', 'Scope 1: 42.5 kg/LPG Cylinder', 'Gemini AI 30-Day Plan'].map(
-                (item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1 rounded-full bg-gray-50 border border-gray-200/80 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-[#15803D] transition-colors duration-200"
-                  >
-                    {item}
-                  </span>
-                )
-              )}
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-2.5 text-xs">
+              {[
+                { tag: 'Scope 1', text: 'LPG / PNG & Commute' },
+                { tag: 'Scope 2', text: '0.82 kg/kWh CEA Grid' },
+                { tag: 'AI Plan', text: '6-Tip 30-Day Roadmap' }
+              ].map((item) => (
+                <span
+                  key={item.tag}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50/70 border border-emerald-200/80 text-gray-800 font-semibold hover:border-[#15803D]/60 hover:bg-emerald-50 hover:shadow-xs transition-all duration-200"
+                >
+                  <span className="font-bold text-[#15803D]">{item.tag}:</span>
+                  <span>{item.text}</span>
+                </span>
+              ))}
             </div>
           </div>
 

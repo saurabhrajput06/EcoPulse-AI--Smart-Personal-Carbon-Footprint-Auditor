@@ -72,7 +72,12 @@ const buildFallbackRecommendations = ({
 const parseRecommendations = (text, fallback) => {
   const cleanedLines = text
     .split('\n')
-    .map((line) => line.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim())
+    .map((line) =>
+      line
+        .replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '')
+        .replace(/\*\*/g, '')
+        .trim()
+    )
     .filter(Boolean);
 
   const tips = cleanedLines.slice(0, 6);
@@ -126,7 +131,7 @@ export const generateEcoPlan = async ({
       Provide a 30-day eco action plan with EXACTLY 6 concise, quantified, practical suggestions (2 for electricity/home, 2 for commute/mobility, 2 for cooking fuel/daily habits). Output 6 lines only, one suggestion per line, with no intro or outro text.
     `;
 
-    const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const model = ai.getGenerativeModel({ model: modelName });
     const result = await model.generateContent(prompt);
     const response = await result.response;

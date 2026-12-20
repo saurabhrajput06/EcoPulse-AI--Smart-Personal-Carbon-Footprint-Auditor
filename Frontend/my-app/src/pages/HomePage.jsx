@@ -54,10 +54,10 @@ export default function HomePage() {
 
           {/* Center Quotes & Auth-First CTAs */}
           <div className="md:col-span-8 text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-[#15803D] text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] animate-pulse" />
+            {/* <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-[#15803D] text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] animate-none" />
               India-Calibrated Carbon Auditing
-            </div>
+            </div> */}
 
             <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-tight">
               Measure Your Carbon Footprint &amp;{' '}
